@@ -144,7 +144,7 @@ const VISUAL_POLISH = `<style id="bla-visual-polish">
     const body = files.get(key);
     const ext = key.split('.').pop().toLowerCase();
     const isHtml = ext === 'html';
-    const responseBody = isHtml ? Buffer.from(body.toString('utf8').replace(/<\\/head>/i, `${VISUAL_POLISH}</head>`)) : body;
+    const responseBody = isHtml ? Buffer.from(body.toString('utf8').replace(/<\/head>/i, `${VISUAL_POLISH}</head>`)) : body;
     res.writeHead(200, { ...SEC, 'content-type': MIME[ext] || 'application/octet-stream', 'content-length': responseBody.length, 'cache-control': isHtml || key === 'sw.js' ? 'private, no-cache' : 'private, max-age=3600' });
     res.end(req.method === 'HEAD' ? undefined : responseBody);
   } catch (e) { console.error('request error', e?.message); send(res, 500, 'Server error', { 'content-type': 'text/plain' }); }
