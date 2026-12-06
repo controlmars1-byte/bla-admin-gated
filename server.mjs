@@ -139,7 +139,28 @@ const VISUAL_POLISH = `<style id="bla-visual-polish">
     outline: 2px solid #a78bfa;
     outline-offset: 2px;
   }
-</style>`;
+
+  /* Responsive/mobile and accessibility refinements */
+  html { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  body { min-width: 320px; }
+  .mb-tabbar, .bottom-nav, [data-bottom-nav] { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .mb-tab, .bottom-nav a, .bottom-nav button, [data-bottom-nav] a {
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wh-backdrop, .modal-backdrop, [data-modal-backdrop] {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .wh-sheet { max-height: min(88dvh, 760px); overscroll-behavior: contain; }
+  @media (max-width: 600px) {
+    .mb-box, .player-card, .stat-card, .glass-card, [data-player-card] { min-width: 0; }
+    .mb-tab, .bottom-nav a, .bottom-nav button, [data-bottom-nav] a { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+\n</style>`;
 
     const body = files.get(key);
     const ext = key.split('.').pop().toLowerCase();
