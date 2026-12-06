@@ -107,10 +107,45 @@ http.createServer(async (req, res) => {
       if (/\.[a-z0-9]{1,6}$/i.test(key)) return send(res, 404, 'Not found', { 'content-type': 'text/plain' });
       key = 'index.html'; // SPA fallback
     }
+    
+/* Black Label Ai visual polish: presentation only; no data or betting logic changes */
+const VISUAL_POLISH = `<style id="bla-visual-polish">
+  :root { --bla-glass: rgba(22, 29, 44, .62); --bla-line: rgba(255,255,255,.18); }
+  .mb-box, .player-card, .stat-card, .glass-card, [data-player-card] {
+    background: var(--bla-glass) !important;
+    border: 1px solid var(--bla-line);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .mb-box-t, .player-name, .prop-label, .odds, .stat-value,
+  .secondary-text, .mb-small { color: #e2e9f5; }
+  .mb-tabbar, .bottom-nav, [data-bottom-nav] {
+    background: rgba(10, 15, 29, .84) !important;
+    border-color: rgba(255,255,255,.18) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .mb-tab, .bottom-nav a, .bottom-nav button, [data-bottom-nav] a {
+    color: #d8e1f0;
+  }
+  .mb-tab.is-on, .bottom-nav .active, .bottom-nav [aria-current="page"] {
+    color: #fff;
+    background: rgba(139, 92, 246, .22);
+  }
+  .wh-backdrop, .modal-backdrop, [data-modal-backdrop] {
+    background: rgba(2, 6, 23, .44) !important;
+  }
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 2px;
+  }
+</style>`;
+
     const body = files.get(key);
     const ext = key.split('.').pop().toLowerCase();
     const isHtml = ext === 'html';
-    res.writeHead(200, { ...SEC, 'content-type': MIME[ext] || 'application/octet-stream', 'content-length': body.length, 'cache-control': isHtml || key === 'sw.js' ? 'private, no-cache' : 'private, max-age=3600' });
-    res.end(req.method === 'HEAD' ? undefined : body);
+    const responseBody = isHtml ? Buffer.from(body.toString('utf8').replace(/<\\/head>/i, `${VISUAL_POLISH}</head>`)) : body;
+    res.writeHead(200, { ...SEC, 'content-type': MIME[ext] || 'application/octet-stream', 'content-length': responseBody.length, 'cache-control': isHtml || key === 'sw.js' ? 'private, no-cache' : 'private, max-age=3600' });
+    res.end(req.method === 'HEAD' ? undefined : responseBody);
   } catch (e) { console.error('request error', e?.message); send(res, 500, 'Server error', { 'content-type': 'text/plain' }); }
 }).listen(Number(process.env.PORT) || 10000, '0.0.0.0', () => console.log('admin gate listening'));
